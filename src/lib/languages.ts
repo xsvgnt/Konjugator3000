@@ -1,7 +1,7 @@
 import type { LanguageData, LanguageMeta } from './types';
 import meta from './data/languages.json';
 
-/** Every language converted by `npm run convert`. Adding a language = adding it to the converter. */
+/** Every language in src/lib/data/languages.json. Adding one = adding an entry there and a src/lib/data/<code>.json file. */
 export const LANGUAGES: LanguageMeta[] = meta;
 
 // Each language is its own chunk, loaded on demand (and precached for offline use).

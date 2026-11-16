@@ -11,27 +11,23 @@ npm run dev        # http://localhost:5173
 
 ## Update the verb data
 
-The conjugations live in two spreadsheets in this folder (`spanish-verbs.xlsx`, `italian-verbs.xlsx`): one sheet per tense, the group in column A, the infinitive in column B, then one column per person. A cell can hold whole alternatives separated by ` / ` (`lui ha piovuto / è piovuto`); `-` means the form doesn't exist and is never asked.
+The verb data is edited directly in `src/lib/data/`: one file per language (`es.json`, `it.json`) plus `languages.json`, which lists the languages shown in the app.
 
-- **Spanish**: the group comes from column A (`reg` / `irreg`).
-- **Italian**: **`italian_list.xlsx` decides which verbs are used and their group** (column A = infinitive, column B = `reg`, `irreg`, `spelling` or `participio passato`; anything after the infinitive, like “(-sc- suffix)”, is ignored). Verbs present in `italian-verbs.xlsx` but not in the list are skipped, so adding one back only takes a line in the list.
+Each verb looks like this:
 
-```bash
-npm run convert
+```json
+{ "inf": "abrir", "en": "to open", "group": "regular", "model": "vivir", "pp": true,
+  "forms": { "ind-presente": [["abro"], ["abres"], ["abre"], ["abrimos"], ["abrís"], ["abren"]], … } }
 ```
 
-This regenerates `src/lib/data/*.json` and writes **`data/conversion-report.md`**, which lists anything suspicious (flag mismatches, stray characters, skipped rows) and every shorthand expansion (`perso/duto` → *perso · perduto*, `c(u)ociamo` → *cociamo · cuociamo*). Check it after editing a spreadsheet.
+- `forms[tense][person]` lists every accepted answer, the reference form first; `null` means the form doesn't exist and is never asked. Variants are written out in full: Italian compound tenses with *essere* need both genders (*sono andato*, *sono andata*), and the Spanish *subjuntivo imperfecto* and *pluscuamperfecto* need both the *-ra* and *-se* forms.
+- `group` is the id of one of the file's `groups`.
+- `model` (optional) is the verb it's conjugated like. It's shown in the verb list, which can be sorted and searched by it. The column only appears for a language whose verbs have models.
+- `pp: true` (optional) marks an irregular past participle. It shows as a "pp" tag in the verb list.
+- Negative imperative forms are stored without the "no" (the tense's `answerPrefix`), and Italian congiuntivo forms without the "che" (`promptPrefix`).
+- The infinitive is the key for saved progress, so renaming a verb resets its progress.
 
-- English translations live in `data/translations.en.json`.
-- The **Endings** page (regular endings on model verbs, with short notes) is written by hand in `src/lib/endings.ts`. `npm test` checks every form it shows against the verb data, so a new tense needs an entry there.
-- Shorthand the automatic expansion gets wrong can be rewritten in `shorthandFixes` in `scripts/convert.mjs`.
-- To add a language, add an entry to `LANGUAGES` in `scripts/convert.mjs` (file, pronouns, and how each sheet maps to a mood and tense).
-
-The converter also adds accepted variants automatically:
-- Italian compound tenses with *essere* accept both genders (*sono andato / andata*).
-- Spanish *subjuntivo imperfecto* and *pluscuamperfecto* accept the *-se* form (*hablara / hablase*, *hubiera hablado / hubiese hablado*).
-
-The Spanish conjugations follow [WordReference](https://www.wordreference.com/conj/esverbs.aspx?v=hablar) (checked for all 40 verbs and 17 tenses on 2026-11-12, leaving out the *vos* forms).
+The **Endings** page (regular endings on model verbs, with short notes) is written by hand in `src/lib/endings.ts`. `npm test` checks every form it shows against the verb data, so a new tense needs an entry there, and a shape in `src/lib/tenseStyle.ts`.
 
 ## Typing accents
 
@@ -62,9 +58,8 @@ Every verb + tense + person has a weight (start 1, never-seen 1.5). After a quiz
 | `npm run dev` | Development server |
 | `npm run build` | Production build in `dist/` |
 | `npm run preview` | Serve the production build |
-| `npm test` | Unit tests (grading, weights, shorthand expansion) |
+| `npm test` | Unit tests (grading, weights, endings and tense styles against the data) |
 | `npm run check` | Type-check |
-| `npm run convert` | Rebuild the verb data from the spreadsheets |
 | `npm run icons` | Regenerate the app icons from `public/favicon.svg` |
 
 ## Deploy to GitHub Pages

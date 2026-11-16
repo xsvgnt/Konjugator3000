@@ -1,4 +1,4 @@
-// Shape of src/lib/data/<code>.json, produced by scripts/convert.mjs.
+// Shape of src/lib/data/<code>.json. These files are the verb data source and are edited by hand.
 
 export interface Tense {
   id: string;
@@ -19,6 +19,10 @@ export interface Verb {
   en: string;
   /** Id of one of the language's groups. */
   group: string;
+  /** Verb it is conjugated like ("cortar"), if given. */
+  model?: string;
+  /** Irregular past participle (abrir → abierto). */
+  pp?: boolean;
   /** forms[tenseId][person] = accepted answers (the first is the reference form); null = no such form. */
   forms: Record<string, (string[] | null)[]>;
 }
@@ -43,7 +47,6 @@ export interface LanguageMeta {
   code: string;
   name: string;
   native: string;
-  verbCount: number;
 }
 
 /** One question: a verb, a tense and a person (index into pronouns, or 0 for non-personal tenses). */

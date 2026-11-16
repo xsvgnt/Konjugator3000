@@ -2,13 +2,11 @@
   {
     "code": "es",
     "name": "Spanish",
-    "native": "Español",
-    "verbCount": 40
+    "native": "Español"
   },
   {
     "code": "it",
     "name": "Italian",
-    "native": "Italiano",
-    "verbCount": 79
+    "native": "Italiano"
   }
 ]
