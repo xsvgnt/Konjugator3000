@@ -81,8 +81,14 @@
             class="text-input mono"
             type="text"
             autocomplete="off"
+            autocorrect="off"
             autocapitalize="off"
             spellcheck="false"
+            writingsuggestions="false"
+            data-gramm="false"
+            data-gramm_editor="false"
+            data-enable-grammarly="false"
+            enterkeyhint={i === app.quiz.length - 1 ? 'done' : 'next'}
             aria-invalid={blank}
           />
         </div>
