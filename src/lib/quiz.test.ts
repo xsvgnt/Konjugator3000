@@ -37,8 +37,16 @@ describe('tense blocks', () => {
 });
 
 describe('defective forms', () => {
-  it('never asks piovere in the first or second person, nor its imperative', () => {
-    const pool = buildPool(IT, settings({ excluded: { it: IT.verbs.filter((v) => v.inf !== 'piovere').map((v) => v.inf) }, tenses: { it: IT.tenses.map((t) => t.id) } }));
+  it('never asks a form that is null in the data (piovere: only lui/lei and loro, no imperative)', () => {
+    // A test verb, so the check doesn't depend on which verbs the data happens to contain.
+    const forms = Object.fromEntries(
+      IT.tenses.map((t) => [
+        t.id,
+        !t.personal ? [['piovuto']] : t.mood === 'Imperativo' ? [null, null, null, null, null, null] : [null, null, ['piove'], null, null, ['piovono']]
+      ])
+    );
+    const data: LanguageData = { ...IT, verbs: [{ inf: 'piovere', en: 'to rain', group: 'irregular', forms }] };
+    const pool = buildPool(data, settings({ tenses: { it: IT.tenses.map((t) => t.id) } }));
     expect(pool.length).toBeGreaterThan(0);
     expect(pool.every((i) => !i.tense.personal || i.person === 2 || i.person === 5)).toBe(true);
     expect(pool.some((i) => i.tense.mood === 'Imperativo')).toBe(false);

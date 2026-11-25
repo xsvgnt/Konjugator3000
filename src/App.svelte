@@ -8,6 +8,7 @@
   import Results from './lib/components/Results.svelte';
   import Progress from './lib/components/Progress.svelte';
   import Endings from './lib/components/Endings.svelte';
+  import About from './lib/components/About.svelte';
   import Icon from './lib/components/Icon.svelte';
 
   app.init();
@@ -28,6 +29,9 @@
     </button>
     <button type="button" aria-current={app.view === 'endings' ? 'page' : undefined} onclick={() => (app.view = 'endings')}>
       Endings
+    </button>
+    <button type="button" aria-current={app.view === 'about' ? 'page' : undefined} onclick={() => (app.view = 'about')}>
+      About
     </button>
   </nav>
   <div class="top-right">
@@ -50,6 +54,8 @@
   <Progress />
 {:else if app.view === 'endings'}
   <Endings />
+{:else if app.view === 'about'}
+  <About />
 {:else}
   <div class="layout">
     <aside class="side">

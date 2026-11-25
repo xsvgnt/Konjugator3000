@@ -5,6 +5,7 @@
   import Icon from './Icon.svelte';
   import { moodClass } from '../tenseStyle';
   import TenseShape from './TenseShape.svelte';
+  import { reportUrl } from '../report';
 
   const LABEL: Record<Grade, string> = { correct: 'Correct', passable: 'Passable', wrong: 'Wrong' };
   const ICON: Record<Grade, 'check' | 'wave' | 'x'> = { correct: 'check', passable: 'wave', wrong: 'x' };
@@ -60,10 +61,17 @@
             <span class="expected">{item.answers.join(' / ')}</span>
           {/if}
         </div>
-        <span class="weight">
-          <Icon name={g === 'correct' ? 'down' : 'up'} size={12} />
-          {g === 'correct' ? 'Will come up less often' : 'Will come up more often'}
-        </span>
+        {#if g !== 'correct'}
+          <a
+            class="report"
+            href={reportUrl(app.data?.name ?? app.settings.lang, item, app.answers[i], g)}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Think the expected answer is wrong? Report it on GitHub"
+          >
+            Report
+          </a>
+        {/if}
       </li>
     {/each}
   </ol>
@@ -176,11 +184,12 @@
     color: var(--s-fg);
     font-weight: 600;
   }
-  .weight {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
+  .report {
+    align-self: flex-end;
     font-size: 12px;
     color: var(--muted);
+  }
+  .report:hover {
+    color: var(--accent);
   }
 </style>
